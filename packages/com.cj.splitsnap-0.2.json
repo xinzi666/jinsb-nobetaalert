@@ -1,0 +1,49 @@
+{
+ "id": "com.cj.splitsnap",
+ "name": "SplitSnap 分屏吸附",
+ "version": "0.2",
+ "author": "cj + Muse",
+ "description": "把两个 MilkyWay 浮动窗口吸附成上下/左右分屏。先在后台长按打开两个 MilkyWay 窗口，再开本插件。",
+ "section": "Multitasking",
+ "prefs": [
+  {
+   "default": "上下",
+   "key": "mode",
+   "kind": "choice",
+   "options": [
+    "上下",
+    "左右"
+   ],
+   "title": "分屏方向"
+  },
+  {
+   "default": 50,
+   "key": "ratio",
+   "kind": "slider",
+   "max": 70,
+   "min": 30,
+   "step": 5,
+   "title": "第一个窗口占比 %"
+  },
+  {
+   "default": 6,
+   "key": "gap",
+   "kind": "slider",
+   "max": 24,
+   "min": 0,
+   "step": 2,
+   "title": "中间缝隙 pt"
+  },
+  {
+   "default": true,
+   "key": "auto",
+   "kind": "switch",
+   "title": "窗口数量变化时自动吸附"
+  },
+  {
+   "kind": "note",
+   "title": "需要先启用内置 MilkyWay 并打开两个窗口。改任意设置或重新开关本插件会立即重新吸附。日志里搜 SplitSnap 看诊断。"
+  }
+ ],
+ "script": "// SplitSnap - snap two MilkyWay floating windows into a split-screen layout.\n// Runs in SpringBoard. Finds MWWindowView instances, sets their frames to\n// top/bottom or left/right halves, then asks each to relayout so MilkyWay\n// rescales its hosted scene to the new size.\n\nlet enabled = true;\nlet lastCount = -1;\n\nfunction openWindows() {\n  const all = views(\"MWWindowView\") || [];\n  return all.filter(w => {\n    try { return w.isOpen(); } catch (e) { return true; }\n  });\n}\n\nfunction snap() {\n  if (!enabled) return;\n  const wins = openWindows();\n  log(\"SplitSnap: found\", wins.length, \"MilkyWay window(s)\");\n  if (wins.length === 0) {\n    log(\"SplitSnap: no MilkyWay windows. Enable MilkyWay, long-press two apps in the app switcher, then toggle SplitSnap.\");\n    return;\n  }\n  for (const w of wins) {\n    let bid = \"?\";\n    try { bid = w.bundleIdentifier(); } catch (e) {}\n    log(\"SplitSnap: window\", bid, \"frame\", w.frame());\n  }\n  if (wins.length < 2) {\n    log(\"SplitSnap: only one window, open a second one to split.\");\n    return;\n  }\n\n  const W = device.width, H = device.height;\n  const mode = pref(\"mode\") || \"上下\";\n  const ratio = Number(pref(\"ratio\") || 50) / 100;\n  const gap = Number(pref(\"gap\") || 6);\n  const topInset = 54;    // keep clear of status bar / Dynamic Island\n  const bottomInset = 34; // keep clear of home indicator\n\n  // Sort so the layout is stable: topmost first for 上下, leftmost for 左右.\n  const sorted = wins.slice().sort((a, b) => {\n    const fa = a.frame(), fb = b.frame();\n    return mode === \"左右\" ? fa[0] - fb[0] : fa[1] - fb[1];\n  });\n  const first = sorted[0], second = sorted[1];\n\n  let f1, f2;\n  if (mode === \"左右\") {\n    const usableW = W - gap;\n    const w1 = Math.round(usableW * ratio);\n    const h = H - topInset - bottomInset;\n    f1 = [0, topInset, w1, h];\n    f2 = [w1 + gap, topInset, usableW - w1, h];\n  } else {\n    const usableH = H - topInset - bottomInset - gap;\n    const h1 = Math.round(usableH * ratio);\n    f1 = [0, topInset, W, h1];\n    f2 = [0, topInset + h1 + gap, W, usableH - h1];\n  }\n\n  for (const [win, frame] of [[first, f1], [second, f2]]) {\n    win.setFrame_(frame);\n    try { win.setNeedsLayout(); } catch (e) {}\n    try { win.layoutIfNeeded(); } catch (e) {}\n    try { win.updateLayers(); } catch (e) {}\n    log(\"SplitSnap: set frame\", frame);\n  }\n  if (wins.length > 2) log(\"SplitSnap: more than 2 windows, only the first two were snapped.\");\n}\n\nonSwitch(on => {\n  enabled = on;\n  log(\"SplitSnap switched\", on ? \"on\" : \"off\");\n  if (on) snap();\n});\n\nonPrefs(() => {\n  log(\"SplitSnap prefs changed, re-snapping\");\n  snap();\n});\n\n// Watch for windows opening/closing and re-snap automatically.\nevery(1, () => {\n  if (!enabled || !pref(\"auto\")) return;\n  const n = openWindows().length;\n  if (n !== lastCount) {\n    lastCount = n;\n    if (n >= 2) {\n      log(\"SplitSnap: window count changed to\", n);\n      after(0.6, snap); // let MilkyWay finish its opening animation\n    }\n  }\n});\n\nlog(\"SplitSnap loaded on\", device.model, device.width + \"x\" + device.height);\nafter(1, snap);\n"
+}

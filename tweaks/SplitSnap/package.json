@@ -1,1 +1,48 @@
-{"author":"cj + Muse","description":"把两个 MilkyWay 浮动窗口吸附成上下/左右分屏。先在后台长按打开两个 MilkyWay 窗口，再开本插件。","id":"com.cj.splitsnap","name":"SplitSnap 分屏吸附","prefs":[{"default":"上下","key":"mode","kind":"choice","options":["上下","左右"],"title":"分屏方向"},{"default":50,"key":"ratio","kind":"slider","max":70,"min":30,"step":5,"title":"第一个窗口占比 %"},{"default":6,"key":"gap","kind":"slider","max":24,"min":0,"step":2,"title":"中间缝隙 pt"},{"default":true,"key":"auto","kind":"switch","title":"窗口数量变化时自动吸附"},{"kind":"note","title":"需要先启用内置 MilkyWay 并打开两个窗口。改任意设置或重新开关本插件会立即重新吸附。日志里搜 SplitSnap 看诊断。"}],"section":"Multitasking","version":"0.1"}
+{
+ "author": "cj + Muse",
+ "description": "把两个 MilkyWay 浮动窗口吸附成上下/左右分屏。先在后台长按打开两个 MilkyWay 窗口，再开本插件。",
+ "id": "com.cj.splitsnap",
+ "name": "SplitSnap 分屏吸附",
+ "prefs": [
+  {
+   "default": "上下",
+   "key": "mode",
+   "kind": "choice",
+   "options": [
+    "上下",
+    "左右"
+   ],
+   "title": "分屏方向"
+  },
+  {
+   "default": 50,
+   "key": "ratio",
+   "kind": "slider",
+   "max": 70,
+   "min": 30,
+   "step": 5,
+   "title": "第一个窗口占比 %"
+  },
+  {
+   "default": 6,
+   "key": "gap",
+   "kind": "slider",
+   "max": 24,
+   "min": 0,
+   "step": 2,
+   "title": "中间缝隙 pt"
+  },
+  {
+   "default": true,
+   "key": "auto",
+   "kind": "switch",
+   "title": "窗口数量变化时自动吸附"
+  },
+  {
+   "kind": "note",
+   "title": "需要先启用内置 MilkyWay 并打开两个窗口。改任意设置或重新开关本插件会立即重新吸附。日志里搜 SplitSnap 看诊断。"
+  }
+ ],
+ "section": "Multitasking",
+ "version": "0.2"
+}
