@@ -13,9 +13,32 @@ function openWindows() {
   });
 }
 
+// MilkyWay has a "scale mode": the hosted app re-lays-out at the window size
+// (true split-view behaviour) instead of being stretched non-uniformly when
+// the window is dragged/resized. It is gated by a per-app plist; enable it
+// for the snapped apps.
+function enableScaleMode(wins) {
+  try {
+    const path = "/var/mobile/Library/Preferences/com.milkyway.reborn.scalemode.plist";
+    let dict = cls("NSMutableDictionary").dictionaryWithContentsOfFile_(path);
+    if (!dict) dict = cls("NSMutableDictionary").dictionary();
+    const yes = cls("NSNumber").numberWithBool_(true);
+    for (const w of wins) {
+      let bid = null;
+      try { bid = w.bundleIdentifier(); } catch (e) {}
+      if (bid) dict.setObject_forKey_(yes, bid);
+    }
+    const ok = dict.writeToFile_atomically_(path, true);
+    log("SplitSnap: scale mode plist write ->", ok);
+  } catch (e) {
+    log("SplitSnap: scale mode failed:", String(e));
+  }
+}
+
 function snap() {
   if (!enabled) return;
   const wins = openWindows();
+  if (wins.length >= 2) enableScaleMode(wins.slice(0, 2));
   log("SplitSnap: found", wins.length, "MilkyWay window(s)");
   if (wins.length === 0) {
     log("SplitSnap: no MilkyWay windows. Enable MilkyWay, long-press two apps in the app switcher, then toggle SplitSnap.");
