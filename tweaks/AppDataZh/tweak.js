@@ -2,7 +2,7 @@
 // Original: https://github.com/Jond-ie/jinsb-repo
 // AppData for jinsb, iOS 27: actions for an app from its Home Screen icon.
 // The idea is from AppData by Fouad Raheb. This version is written from scratch.
-const VERSION = "2.4-zh";
+const VERSION = "2.5-zh";
 const TYPE = "com.cj.appdata.zh";
 let on = true;
 const app = () => cls("UIApplication").sharedApplication();
@@ -131,24 +131,21 @@ function sheetAlert(id) {
 
 // ---- panel UI (v2) ----
 let panel = null, backdrop = null, panelActions = {};
+function anim(view, keyPath, from, to, dur) {
+  try {
+    const a = cls("CABasicAnimation").call("animationWithKeyPath:", keyPath);
+    a.setFromValue_(from); a.setToValue_(to); a.setDuration_(dur);
+    a.setRemovedOnCompletion_(false);
+    view.layer().call("addAnimation:forKey:", a, keyPath);
+  } catch (e) {}
+}
 function closePanel() {
   const p = panel, b = backdrop;
   panel = null; backdrop = null; panelActions = {};
   if (!p && !b) return;
-  // manual slide-down + fade (blocks can't cross the JS bridge)
-  let step = 0; const steps = 8;
-  const f = p ? p.frame() : null;
-  const tick = () => {
-    step++;
-    const t = step / steps, e = t * t;
-    try {
-      if (b) b.setAlpha_(1 - e);
-      if (p && f) { p.setFrame_([f[0], f[1] + 60 * e, f[2], f[3]]); p.setAlpha_(1 - e); }
-    } catch (err) {}
-    if (step < steps) after(0.016, () => safely(tick));
-    else { try { if (b) b.removeFromSuperview(); if (p) p.removeFromSuperview(); } catch (err) {} }
-  };
-  tick();
+  if (b) anim(b, "opacity", 1, 0, 0.18);
+  if (p) { anim(p, "opacity", 1, 0, 0.18); anim(p, "transform.translation.y", 0, 60, 0.18); }
+  after(0.2, () => safely(() => { if (b) b.removeFromSuperview(); if (p) p.removeFromSuperview(); }));
 }
 function dirSize(root, cap) {
   const files = cls("NSFileManager").defaultManager();
@@ -245,22 +242,9 @@ function showPanel(id) {
   backdrop.addGestureRecognizer_(btap);
   home().view().addSubview_(backdrop);
   home().view().addSubview_(panel);
-  // slide-up + fade in
-  const pf = panel.frame();
-  panel.setFrame_([pf[0], pf[1] + 80, pf[2], pf[3]]);
-  panel.setAlpha_(0); backdrop.setAlpha_(0);
-  let step = 0; const steps = 6;
-  const tick = () => {
-    step++;
-    const t = step / steps, e = 1 - (1 - t) * (1 - t);
-    try {
-      backdrop.setAlpha_(e);
-      panel.setFrame_([pf[0], pf[1] + 80 * (1 - e), pf[2], pf[3]]);
-      panel.setAlpha_(e);
-    } catch (err) {}
-    if (step < steps) after(0.016, () => safely(tick));
-  };
-  tick();
+  anim(backdrop, "opacity", 0, 1, 0.22);
+  anim(panel, "opacity", 0, 1, 0.22);
+  anim(panel, "transform.translation.y", 80, 0, 0.22);
   // tap recognizers on every interactive label
   const subs = panel.subviews();
   for (const v of subs) {
