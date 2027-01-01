@@ -232,11 +232,9 @@ function hookFront() {
   });
   log("MilkyWay tap-to-front hooked");
 }
-hookFront();
-every(2, () => { if (!frontHooked) hookFront(); });
 
 // ---- hooks ----
-const VERSION = "1.1.4-zh";
+const VERSION = "1.1.5-zh";
 let listening = 0; const refused = [];
 function listen(name, sel, fn) { if (hook(name, sel, fn)) listening++; else refused.push(name + " " + sel); }
 
@@ -404,3 +402,6 @@ onSwitch(on => {
   actionButton.held = false; actionButton.presses = 0;
 });
 log("Triggr Lite", VERSION, "on", device.model, device.system + ":", listening, "hooks in place" + (refused.length ? ", refused: " + refused.join(", ") : ""));
+
+hookFront();
+every(2, () => { if (!frontHooked) hookFront(); });
