@@ -90,7 +90,15 @@ function pressCameraControl() {
 
 
 function milkyWayWindow() {
-  const id = lastApp || frontApp;
+  let id = lastApp || frontApp;
+  if (!id) { // just injected: take the most recent app from the switcher
+    try {
+      const sw = shared("SBMainSwitcherControllerCoordinator");
+      const layouts = send(sw, "recentAppLayouts");
+      const each = (a, f) => { if (Array.isArray(a)) a.forEach(f); else if (a) for (let i = 0, n = a.count(); i < n; i++) f(a.call("objectAtIndex:", i)); };
+      each(layouts, layout => { if (!id) each(send(layout, "allItems"), item => { if (!id) id = send(item, "bundleIdentifier"); }); });
+    } catch (e) {}
+  }
   log("MilkyWay window for", id);
   if (!id) return;
   try {
@@ -203,7 +211,7 @@ const ACTIONS = {
 };
 
 // ---- hooks ----
-const VERSION = "1.0.8-zh";
+const VERSION = "1.0.9-zh";
 let listening = 0; const refused = [];
 function listen(name, sel, fn) { if (hook(name, sel, fn)) listening++; else refused.push(name + " " + sel); }
 

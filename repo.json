@@ -25,12 +25,12 @@
   {
    "id": "com.cj.triggrlite.zh",
    "name": "Triggr Lite 汉化版",
-   "version": "1.0.8-zh",
+   "version": "1.0.9-zh",
    "author": "Jond_ie（汉化 cj + Muse）",
    "description": "给操作按钮、锁屏键、音量键绑定动作：单击、双击、三击、长按、组合键。原作 Triggr Lite by Jond_ie（GPL-3.0）。",
    "section": "System",
-   "file": "packages/com.cj.triggrlite.zh-1.0.8-zh.json",
-   "sha256": "176bd0961aba9c03e6fd11b7f27cb9018e009244f0f55649533e1d4b4af601b3"
+   "file": "packages/com.cj.triggrlite.zh-1.0.9-zh.json",
+   "sha256": "cdeeabf8250c54657e1b998b68c21b4112c19681a62271a412f465d50667aefe"
   }
  ]
 }
