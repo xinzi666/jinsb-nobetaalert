@@ -1,9 +1,9 @@
 {
   "id": "com.cj.nobetaalert",
   "name": "NoBetaAlert 屏蔽Beta更新弹窗",
-  "version": "1.3",
+  "version": "2.0",
   "author": "cj + Muse",
-  "description": "拦截 SpringBoard 里「现有新的 iOS 更新可用，请从 Beta 版进行更新」弹窗。其他弹窗不受影响。",
+  "description": "系统层面拦截 Beta 过期更新弹窗（hook 触发源），零轮询、不费电、不影响上滑手势。",
   "section": "System",
   "prefs": [
     {

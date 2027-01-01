@@ -1,0 +1,15 @@
+{
+ "id": "com.cj.nobetaalert",
+ "name": "NoBetaAlert 屏蔽Beta更新弹窗",
+ "version": "2.0",
+ "author": "cj + Muse",
+ "description": "系统层面拦截 Beta 过期更新弹窗（hook 触发源），零轮询、不费电、不影响上滑手势。",
+ "section": "System",
+ "prefs": [
+  {
+   "kind": "note",
+   "text": "开启后注入即可。日志里搜 NoBetaAlert 看拦截记录；如果弹窗还在，把日志发给作者调整匹配。"
+  }
+ ],
+ "script": "// NoBetaAlert v2.0 - system-level block, zero polling.\n// The beta-expiration nag is triggered by SBDeveloperBuildExpirationTrigger\n// (same hook point the classic jailbreak NoBetaAlert used). Swallowing\n// this one specific method stops the alert at its source; nothing else\n// in SpringBoard is touched.\n\nlet enabled = true;\n\nhook(\"SBDeveloperBuildExpirationTrigger\",\n     \"showDeveloperBuildExpirationAlertIfNecesarryFromLockscreen:toLauncher:\",\n     (self, orig, fromLockscreen, toLauncher) => {\n  if (enabled) {\n    log(\"NoBetaAlert: suppressed beta expiration alert\");\n    return;\n  }\n  return orig(fromLockscreen, toLauncher);\n});\n\nonSwitch(on => { enabled = on; });\nlog(\"NoBetaAlert v2.0 loaded (system-level hook)\");\n"
+}

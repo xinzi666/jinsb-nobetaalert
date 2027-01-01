@@ -1,37 +1,20 @@
-// NoBetaAlert v1.3 - polling only, NO hooks.
-// Hooking presentViewController (v1.1/v1.2) broke the swipe-up home
-// gesture. Instead: every 0.5s look for a label containing the beta
-// nag text, walk up to its alert view controller, and dismiss it.
+// NoBetaAlert v2.0 - system-level block, zero polling.
+// The beta-expiration nag is triggered by SBDeveloperBuildExpirationTrigger
+// (same hook point the classic jailbreak NoBetaAlert used). Swallowing
+// this one specific method stops the alert at its source; nothing else
+// in SpringBoard is touched.
 
 let enabled = true;
-const AlertVC = cls("UIAlertController");
 
-function dismissNag() {
-  if (!enabled) return;
-  try {
-    const labels = views("UILabel");
-    for (const label of labels) {
-      let text = "";
-      try { text = String(label.text() || ""); } catch (e) { continue; }
-      if (!(/beta/i.test(text) && /(update|更新)/i.test(text))) continue;
-      // walk responder chain to the UIAlertController
-      let r = label;
-      for (let i = 0; i < 30 && r; i++) {
-        try {
-          if (r.isKindOfClass_(AlertVC)) {
-            log("NoBetaAlert: dismissing beta update nag");
-            r.dismissViewControllerAnimated_completion_(false, null);
-            return;
-          }
-          r = r.nextResponder();
-        } catch (e) { break; }
-      }
-      log("NoBetaAlert: found nag label but no alert VC in chain");
-      return;
-    }
-  } catch (e) {}
-}
+hook("SBDeveloperBuildExpirationTrigger",
+     "showDeveloperBuildExpirationAlertIfNecesarryFromLockscreen:toLauncher:",
+     (self, orig, fromLockscreen, toLauncher) => {
+  if (enabled) {
+    log("NoBetaAlert: suppressed beta expiration alert");
+    return;
+  }
+  return orig(fromLockscreen, toLauncher);
+});
 
-every(0.5, dismissNag);
 onSwitch(on => { enabled = on; });
-log("NoBetaAlert v1.3 loaded (polling, no hooks)");
+log("NoBetaAlert v2.0 loaded (system-level hook)");
