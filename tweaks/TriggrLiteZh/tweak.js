@@ -88,7 +88,41 @@ function pressCameraControl() {
   click();
 }
 
+
+function milkyWayWindow() {
+  const id = lastApp || frontApp;
+  log("MilkyWay window for", id);
+  if (!id) return;
+  try {
+    const bg = cls("MWBackgrounderManager").sharedInstance();
+    bg.call("setForegroundSceneID:enabled:", id, true);
+    bg.call("setForeground:enabled:", id, true);
+    cls("MWSceneHelper").call("wakeUpScene:", id);
+    const host = cls("MWPassthroughWindow").sharedInstance();
+    if (!host) return log("MilkyWay: no host window (is MilkyWay on?)");
+    after(0.15, () => { try {
+      const scene = cls("MWSceneHelper").call("getFBScene:", id);
+      if (!scene) return log("MilkyWay: no scene for", id);
+      cls("MWSceneHelper").call("setSceneForeground:foreground:", scene, true);
+      let content = null;
+      const cc = cls("_UISceneLayerHostContainerView");
+      if (cc) content = cc.alloc().call("initWithScene:debugDescription:", scene, "TriggrLiteZh");
+      if (!content) content = cls("MWSceneHelper").call("createLayerHostView:", id);
+      if (!content) return log("MilkyWay: no content view");
+      content.setFrame_(cls("MWPassthroughWindow").call("screenBoundsForView:", host));
+      const win = cls("MWWindowView").alloc().call("initWithContentView:identifier:scene:", content, id, scene);
+      const target = cls("MWPassthroughWindow").contentHolder() || host;
+      cls("MWPassthroughWindow").layoutContentHolder();
+      target.addSubview_(win);
+      cls("MWPassthroughWindow").call("addWindowedId:", id);
+      cls("MWSceneHelper").call("startKeepAliveForBundleID:", id);
+      log("MilkyWay window created for", id);
+    } catch (e) { log("MilkyWay window failed:", String(e)); } });
+  } catch (e) { log("MilkyWay window failed:", String(e)); }
+}
+
 const ACTIONS = {
+  "分屏（上一个 App 悬浮窗）": milkyWayWindow,
   "什么都不做": () => {},
   "回到主屏幕": () => send(sb(), "_simulateHomeButtonPressWithCompletion:", null),
   "多任务界面": () => send(onScene("switcherController"), "toggleMainSwitcherWithSource:animated:", 1, true),
@@ -169,7 +203,7 @@ const ACTIONS = {
 };
 
 // ---- hooks ----
-const VERSION = "1.0.7-zh";
+const VERSION = "1.0.8-zh";
 let listening = 0; const refused = [];
 function listen(name, sel, fn) { if (hook(name, sel, fn)) listening++; else refused.push(name + " " + sel); }
 
