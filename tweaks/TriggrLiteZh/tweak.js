@@ -220,7 +220,7 @@ hook("SBFloatingDockController", "_gestureRecognizerFailed:", (self, orig, gr) =
   try {
     if (gr && gr.name && gr.name() === "triggr.front") {
       const v = gr.view();
-      if (v && v.superview()) v.superview().call("bringSubviewToFront:", v);
+      log("tap-to-front fired"); if (v && v.superview()) { v.superview().call("bringSubviewToFront:", v); v.call("updateLayers"); }
       return;
     }
   } catch (e) {}
@@ -245,7 +245,7 @@ function attachFront() {
 }
 
 // ---- hooks ----
-const VERSION = "1.1.8-zh";
+const VERSION = "1.1.9-zh";
 let listening = 0; const refused = [];
 function listen(name, sel, fn) { if (hook(name, sel, fn)) listening++; else refused.push(name + " " + sel); }
 
