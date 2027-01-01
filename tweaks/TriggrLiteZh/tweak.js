@@ -216,25 +216,25 @@ const ACTIONS = {
 let frontHooked = false;
 function hookFront() {
   if (frontHooked) return;
-  let exists = false;
-  try { exists = !!cls("MWWindowView"); } catch (e) { log("MWWindowView check:", String(e)); }
-  log("MWWindowView exists: " + exists);
-  if (!exists) return;
-  frontHooked = true;
-  hook("MWWindowView", "touchesBegan:withEvent:", (self, orig, touches, event) => {
+  // cls() resolves even before MilkyWay creates the class; only hook once a
+  // real MWWindowView exists, and only mark done if hook() accepts it.
+  let wins = [];
+  try { wins = views("MWWindowView") || []; } catch (e) {}
+  if (!wins.length) return;
+  const a = hook("MWWindowView", "touchesBegan:withEvent:", (self, orig, touches, event) => {
     try { if (self.superview()) self.superview().call("bringSubviewToFront:", self); } catch (e) {}
     return orig(touches, event);
   });
-  hook("MWWindowView", "hitTest:withEvent:", (self, orig, point, event) => {
+  const b = hook("MWWindowView", "hitTest:withEvent:", (self, orig, point, event) => {
     const hit = orig(point, event);
     if (hit) { try { if (self.superview()) self.superview().call("bringSubviewToFront:", self); } catch (e) {} }
     return hit;
   });
-  log("MilkyWay tap-to-front hooked");
+  if (a || b) { frontHooked = true; log("MilkyWay tap-to-front hooked"); }
 }
 
 // ---- hooks ----
-const VERSION = "1.1.6-zh";
+const VERSION = "1.1.7-zh";
 let listening = 0; const refused = [];
 function listen(name, sel, fn) { if (hook(name, sel, fn)) listening++; else refused.push(name + " " + sel); }
 
