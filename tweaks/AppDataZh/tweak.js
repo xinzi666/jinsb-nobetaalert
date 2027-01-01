@@ -2,7 +2,7 @@
 // Original: https://github.com/Jond-ie/jinsb-repo
 // AppData for jinsb, iOS 27: actions for an app from its Home Screen icon.
 // The idea is from AppData by Fouad Raheb. This version is written from scratch.
-const VERSION = "2.0-zh";
+const VERSION = "2.1-zh";
 const TYPE = "com.cj.appdata.zh";
 let on = true;
 const app = () => cls("UIApplication").sharedApplication();
@@ -226,11 +226,10 @@ function showPanel(id) {
     v.addGestureRecognizer_(tap);
   }
   after(0.05, () => safely(() => {
-    const url = proxy.dataContainerURL(), root = url ? String(url.path()) : "";
-    if (!root) return;
-    const cache = dirSize(root + "/Library/Caches", 8000) + dirSize(root + "/tmp", 2000);
-    const data = dirSize(root, 20000);
-    sizeLabel.setText_(`缓存 ${fmt(cache)} · 数据 ${fmt(data)}`);
+    // No directory walking: it blocks the tweak thread and kills gestures.
+    let data = 0;
+    try { data = Number(proxy.dynamicDiskUsage()) || 0; } catch (e) {}
+    sizeLabel.setText_(data > 0 ? `数据 ${fmt(data)}` : "数据 —");
   }));
   log("AppData panel shown for", id);
 }
@@ -282,7 +281,7 @@ hook(TARGET, ACTION, (self, orig, recognizer) => {
 });
 function update() { if (swipe) swipe.setEnabled_(on && !!pref("swipe")); }
 onPrefs(update);
-onSwitch(value => { on = !!value; update(); });
+onSwitch(value => { on = !!value; if (!on) closePanel(); update(); });
 after(1, () => {
   target = cls(TARGET).alloc();
   swipe = cls("UISwipeGestureRecognizer").alloc().call("initWithTarget:action:", target, ACTION);
