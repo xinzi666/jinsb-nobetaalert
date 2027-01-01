@@ -215,7 +215,11 @@ const ACTIONS = {
 // MWWindowView is created at runtime by MilkyWay, so wait for the class to exist.
 let frontHooked = false;
 function hookFront() {
-  if (frontHooked || !cls("MWWindowView")) return;
+  if (frontHooked) return;
+  let exists = false;
+  try { exists = !!cls("MWWindowView"); } catch (e) { log("MWWindowView check:", String(e)); }
+  log("MWWindowView exists:", exists);
+  if (!exists) return;
   frontHooked = true;
   hook("MWWindowView", "touchesBegan:withEvent:", (self, orig, touches, event) => {
     try { if (self.superview()) self.superview().call("bringSubviewToFront:", self); } catch (e) {}
@@ -232,7 +236,7 @@ hookFront();
 every(2, () => { if (!frontHooked) hookFront(); });
 
 // ---- hooks ----
-const VERSION = "1.1.3-zh";
+const VERSION = "1.1.4-zh";
 let listening = 0; const refused = [];
 function listen(name, sel, fn) { if (hook(name, sel, fn)) listening++; else refused.push(name + " " + sel); }
 
