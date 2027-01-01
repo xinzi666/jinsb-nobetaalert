@@ -90,7 +90,7 @@ function pressCameraControl() {
 
 
 function milkyWayWindow() {
-  let id = lastApp || frontApp;
+  let id = frontApp || lastApp;
   if (!id) { // just injected: take the most recent app from the switcher
     try {
       const sw = shared("SBMainSwitcherControllerCoordinator");
@@ -130,7 +130,7 @@ function milkyWayWindow() {
 }
 
 const ACTIONS = {
-  "分屏（上一个 App 悬浮窗）": milkyWayWindow,
+  "分屏（当前 App 悬浮窗）": milkyWayWindow,
   "什么都不做": () => {},
   "回到主屏幕": () => send(sb(), "_simulateHomeButtonPressWithCompletion:", null),
   "多任务界面": () => send(onScene("switcherController"), "toggleMainSwitcherWithSource:animated:", 1, true),
@@ -211,7 +211,7 @@ const ACTIONS = {
 };
 
 // ---- hooks ----
-const VERSION = "1.0.9-zh";
+const VERSION = "1.1.0-zh";
 let listening = 0; const refused = [];
 function listen(name, sel, fn) { if (hook(name, sel, fn)) listening++; else refused.push(name + " " + sel); }
 
