@@ -35,9 +35,9 @@ Blocks the expired-beta "A new iOS update is available. Please update from
 the iOS beta" nag at its SpringBoard trigger. No polling, no battery drain,
 home gesture unaffected. Verified on iPhone 15 Pro, iOS 27.0 beta 3.
 
-### AppData 汉化版 `com.cj.appdata.zh` v2.1-zh
+### AppData 汉化版 `com.cj.appdata.zh` v2.6-zh
 
-面板式 App 管理：长按 App 图标选「AppData 汉化版」，或上滑图标，底部弹出面板显示
+面板式 App 管理：长按 App 图标选「AppData 汉化版」，或上滑图标，底部弹出面板（滑入动画，点空白处或 ✕ 关闭）显示
 App 名、版本、Bundle ID 与数据用量，功能包括：
 
 - 复制 Bundle ID

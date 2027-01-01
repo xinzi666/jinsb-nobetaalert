@@ -1,6 +1,6 @@
 {
  "name": "cj's Tweaks",
- "description": "SplitSnap: snap two MilkyWay windows into a split-screen layout.",
+ "description": "NoBetaAlert 屏蔽 Beta 更新弹窗 + AppData 汉化版面板式 App 管理",
  "packages": [
   {
    "id": "com.cj.appdata.zh",
