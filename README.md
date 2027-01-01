@@ -35,13 +35,6 @@ Blocks the expired-beta "A new iOS update is available. Please update from
 the iOS beta" nag at its SpringBoard trigger. No polling, no battery drain,
 home gesture unaffected. Verified on iPhone 15 Pro, iOS 27.0 beta 3.
 
-### SplitSnap 分屏吸附 `com.cj.splitsnap` v0.3
-
-把两个 MilkyWay 浮窗吸附成上下/左右分屏（比例、间距可调）。
-MilkyWay 本身就能多开浮窗，这个只是吸附辅助，按需安装。
-
-Snaps two MilkyWay floating windows into a split-screen layout.
-
 ## 使用说明
 
 1. 添加上面的源地址

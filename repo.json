@@ -11,16 +11,6 @@
    "section": "System",
    "file": "packages/com.cj.nobetaalert-2.2.json",
    "sha256": "3e6c2fa96416d98d80d76073ba96b0853dfd2fe3643a502c8f6848e33abf9381"
-  },
-  {
-   "id": "com.cj.splitsnap",
-   "name": "SplitSnap 分屏吸附",
-   "version": "0.3",
-   "author": "cj + Muse",
-   "description": "把两个 MilkyWay 浮动窗口吸附成上下/左右分屏。先在后台长按打开两个 MilkyWay 窗口，再开本插件。",
-   "section": "Multitasking",
-   "file": "packages/com.cj.splitsnap-0.3.json",
-   "sha256": "275dc350400ab23181e155b58d32243ab8c2e75a66debd82f6853e47516a5b1a"
   }
  ]
 }
