@@ -212,18 +212,27 @@ const ACTIONS = {
 
 
 // Touch anywhere on a MilkyWay window to bring it to front (not just the title bar).
-hook("MWWindowView", "touchesBegan:withEvent:", (self, orig, touches, event) => {
-  try { if (self.superview()) self.superview().call("bringSubviewToFront:", self); } catch (e) {}
-  return orig(touches, event);
-});
-hook("MWWindowView", "hitTest:withEvent:", (self, orig, point, event) => {
-  const hit = orig(point, event);
-  if (hit) { try { if (self.superview()) self.superview().call("bringSubviewToFront:", self); } catch (e) {} }
-  return hit;
-});
+// MWWindowView is created at runtime by MilkyWay, so wait for the class to exist.
+let frontHooked = false;
+function hookFront() {
+  if (frontHooked || !cls("MWWindowView")) return;
+  frontHooked = true;
+  hook("MWWindowView", "touchesBegan:withEvent:", (self, orig, touches, event) => {
+    try { if (self.superview()) self.superview().call("bringSubviewToFront:", self); } catch (e) {}
+    return orig(touches, event);
+  });
+  hook("MWWindowView", "hitTest:withEvent:", (self, orig, point, event) => {
+    const hit = orig(point, event);
+    if (hit) { try { if (self.superview()) self.superview().call("bringSubviewToFront:", self); } catch (e) {} }
+    return hit;
+  });
+  log("MilkyWay tap-to-front hooked");
+}
+hookFront();
+every(2, () => { if (!frontHooked) hookFront(); });
 
 // ---- hooks ----
-const VERSION = "1.1.2-zh";
+const VERSION = "1.1.3-zh";
 let listening = 0; const refused = [];
 function listen(name, sel, fn) { if (hook(name, sel, fn)) listening++; else refused.push(name + " " + sel); }
 
