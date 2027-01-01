@@ -2,7 +2,7 @@
 // Original: https://github.com/Jond-ie/jinsb-repo
 // AppData for jinsb, iOS 27: actions for an app from its Home Screen icon.
 // The idea is from AppData by Fouad Raheb. This version is written from scratch.
-const VERSION = "2.5-zh";
+const VERSION = "2.6-zh";
 const TYPE = "com.cj.appdata.zh";
 let on = true;
 const app = () => cls("UIApplication").sharedApplication();
@@ -135,7 +135,7 @@ function anim(view, keyPath, from, to, dur) {
   try {
     const a = cls("CABasicAnimation").call("animationWithKeyPath:", keyPath);
     a.setFromValue_(from); a.setToValue_(to); a.setDuration_(dur);
-    a.setRemovedOnCompletion_(false);
+    a.setRemovedOnCompletion_(false); a.setFillMode_("forwards");
     view.layer().call("addAnimation:forKey:", a, keyPath);
   } catch (e) {}
 }
@@ -143,8 +143,8 @@ function closePanel() {
   const p = panel, b = backdrop;
   panel = null; backdrop = null; panelActions = {};
   if (!p && !b) return;
-  if (b) anim(b, "opacity", 1, 0, 0.18);
-  if (p) { anim(p, "opacity", 1, 0, 0.18); anim(p, "transform.translation.y", 0, 60, 0.18); }
+  if (b) { anim(b, "opacity", 1, 0, 0.18); b.setAlpha_(0); }
+  if (p) { anim(p, "opacity", 1, 0, 0.18); anim(p, "transform.translation.y", 0, 60, 0.18); p.setAlpha_(0); }
   after(0.2, () => safely(() => { if (b) b.removeFromSuperview(); if (p) p.removeFromSuperview(); }));
 }
 function dirSize(root, cap) {
