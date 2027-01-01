@@ -1,30 +1,19 @@
-// NoBetaAlert v2.1 - diagnostic + multi-candidate system-level hook.
-log("NoBetaAlert v2.1 starting");
+// NoBetaAlert v2.2 - final. System-level block, zero polling.
+// Verified on iOS 27.0 beta 3: the trigger class still exists, but the
+// selector spelling is now "...IfNecessary..." (old iOS: "IfNecesarry").
+
 let enabled = true;
+let logged = false;
 
-const candidates = [
-  ["SBDeveloperBuildExpirationTrigger",
-   "showDeveloperBuildExpirationAlertIfNecesarryFromLockscreen:toLauncher:"],
-  ["SBDeveloperBuildExpirationTrigger",
-   "showDeveloperBuildExpirationAlertIfNecessaryFromLockscreen:toLauncher:"],
-  ["SBIconController",
-   "showDeveloperBuildExpirationAlertIfNecesarryFromLockscreen:toLauncher:"],
-];
-
-for (const [clsName, sel] of candidates) {
-  try {
-    const c = cls(clsName);
-    log("NoBetaAlert: class", clsName, c ? "exists" : "MISSING");
-    if (!c) continue;
-    hook(clsName, sel, (self, orig, a, b) => {
-      if (enabled) { log("NoBetaAlert: suppressed via", clsName, sel); return; }
-      return orig(a, b);
-    });
-    log("NoBetaAlert: hooked", clsName, sel);
-  } catch (e) {
-    log("NoBetaAlert: hook failed", clsName, sel, String(e));
+hook("SBDeveloperBuildExpirationTrigger",
+     "showDeveloperBuildExpirationAlertIfNecessaryFromLockscreen:toLauncher:",
+     (self, orig, fromLockscreen, toLauncher) => {
+  if (enabled) {
+    if (!logged) { log("NoBetaAlert: suppressing beta expiration alerts"); logged = true; }
+    return;
   }
-}
+  return orig(fromLockscreen, toLauncher);
+});
 
 onSwitch(on => { enabled = on; });
-log("NoBetaAlert v2.1 loaded");
+log("NoBetaAlert v2.2 loaded");

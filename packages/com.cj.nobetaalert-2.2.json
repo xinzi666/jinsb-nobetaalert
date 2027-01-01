@@ -1,0 +1,15 @@
+{
+ "id": "com.cj.nobetaalert",
+ "name": "NoBetaAlert 屏蔽Beta更新弹窗",
+ "version": "2.2",
+ "author": "cj + Muse",
+ "description": "系统层面拦截 Beta 过期更新弹窗（hook 触发源），零轮询、不费电、不影响上滑手势。",
+ "section": "System",
+ "prefs": [
+  {
+   "kind": "note",
+   "text": "开启后注入即可。日志里搜 NoBetaAlert 看拦截记录；如果弹窗还在，把日志发给作者调整匹配。"
+  }
+ ],
+ "script": "// NoBetaAlert v2.2 - final. System-level block, zero polling.\n// Verified on iOS 27.0 beta 3: the trigger class still exists, but the\n// selector spelling is now \"...IfNecessary...\" (old iOS: \"IfNecesarry\").\n\nlet enabled = true;\nlet logged = false;\n\nhook(\"SBDeveloperBuildExpirationTrigger\",\n     \"showDeveloperBuildExpirationAlertIfNecessaryFromLockscreen:toLauncher:\",\n     (self, orig, fromLockscreen, toLauncher) => {\n  if (enabled) {\n    if (!logged) { log(\"NoBetaAlert: suppressing beta expiration alerts\"); logged = true; }\n    return;\n  }\n  return orig(fromLockscreen, toLauncher);\n});\n\nonSwitch(on => { enabled = on; });\nlog(\"NoBetaAlert v2.2 loaded\");\n"
+}

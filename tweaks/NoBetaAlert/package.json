@@ -1,7 +1,7 @@
 {
   "id": "com.cj.nobetaalert",
   "name": "NoBetaAlert 屏蔽Beta更新弹窗",
-  "version": "2.1",
+  "version": "2.2",
   "author": "cj + Muse",
   "description": "系统层面拦截 Beta 过期更新弹窗（hook 触发源），零轮询、不费电、不影响上滑手势。",
   "section": "System",
