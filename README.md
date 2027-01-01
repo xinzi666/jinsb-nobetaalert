@@ -53,6 +53,15 @@ App 名、版本、Bundle ID 与数据用量，功能包括：
 原作 [AppData by Jond_ie](https://github.com/Jond-ie/jinsb-repo)（GPL-3.0），
 汉化与面板界面为本源改版，创意来自 Fouad Raheb。不要与原版 AppData 同时开启。
 
+### Triggr Lite 汉化版 `com.cj.triggrlite.zh` v1.0.6-zh
+
+给操作按钮、锁屏键、音量键绑定动作：单击、双击、三击、长按、组合键（锁屏+音量、
+音量+然后音量−等）。可选动作包括截图、手电筒、控制中心、开关 Wi-Fi/蓝牙/勿扰/深色
+模式、打开 App/URL、关闭后台等 40 余种。没绑定的按键保持系统原功能，紧急 SOS 不受影响。
+
+原作 [Triggr Lite by Jond_ie](https://github.com/Jond-ie/jinsb-repo)（GPL-3.0），
+本版仅翻译界面文字。不要与原版 Triggr Lite 同时开启。
+
 ## 使用说明
 
 1. 添加上面的源地址

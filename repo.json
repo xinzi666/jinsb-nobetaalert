@@ -1,6 +1,6 @@
 {
  "name": "cj's Tweaks",
- "description": "NoBetaAlert 屏蔽 Beta 更新弹窗 + AppData 汉化版面板式 App 管理",
+ "description": "NoBetaAlert 屏蔽 Beta 更新弹窗 + AppData 汉化版 + Triggr Lite 汉化版",
  "packages": [
   {
    "id": "com.cj.appdata.zh",
@@ -21,6 +21,16 @@
    "section": "System",
    "file": "packages/com.cj.nobetaalert-2.2.json",
    "sha256": "3e6c2fa96416d98d80d76073ba96b0853dfd2fe3643a502c8f6848e33abf9381"
+  },
+  {
+   "id": "com.cj.triggrlite.zh",
+   "name": "Triggr Lite 汉化版",
+   "version": "1.0.6-zh",
+   "author": "Jond_ie（汉化 cj + Muse）",
+   "description": "给操作按钮、锁屏键、音量键绑定动作：单击、双击、三击、长按、组合键。原作 Triggr Lite by Jond_ie（GPL-3.0）。",
+   "section": "System",
+   "file": "packages/com.cj.triggrlite.zh-1.0.6-zh.json",
+   "sha256": "758593ddec3bedf5c0956b23b48ad6f0df3f09753ad024d6cee2d99ced850491"
   }
  ]
 }
