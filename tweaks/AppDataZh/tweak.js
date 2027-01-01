@@ -2,7 +2,7 @@
 // Original: https://github.com/Jond-ie/jinsb-repo
 // AppData for jinsb, iOS 27: actions for an app from its Home Screen icon.
 // The idea is from AppData by Fouad Raheb. This version is written from scratch.
-const VERSION = "2.1-zh";
+const VERSION = "2.2-zh";
 const TYPE = "com.cj.appdata.zh";
 let on = true;
 const app = () => cls("UIApplication").sharedApplication();
@@ -130,8 +130,8 @@ function sheetAlert(id) {
 
 
 // ---- panel UI (v2) ----
-let panel = null, panelActions = {};
-function closePanel() { if (panel) { try { panel.removeFromSuperview(); } catch (e) {} panel = null; panelActions = {}; } }
+let panel = null, backdrop = null, panelActions = {};
+function closePanel() { if (backdrop) { try { backdrop.removeFromSuperview(); } catch (e) {} backdrop = null; } if (panel) { try { panel.removeFromSuperview(); } catch (e) {} panel = null; panelActions = {}; } }
 function dirSize(root, cap) {
   const files = cls("NSFileManager").defaultManager();
   let total = 0, seen = 0; const queue = [root];
@@ -216,6 +216,14 @@ function showPanel(id) {
     y += 46;
   });
   panel.setFrame_([px, H - (y + 36), pw, y + 16]);
+  backdrop = cls("UIView").alloc().call("initWithFrame:", [0, 0, W, H]);
+  backdrop.setBackgroundColor_(cls("UIColor").colorWithWhite_alpha_(0, 0.25));
+  backdrop.setUserInteractionEnabled_(true);
+  backdrop.setTag_(901);
+  const btap = cls("UITapGestureRecognizer").alloc().call("initWithTarget:action:", target, ACTION);
+  btap.setName_("appdata.tap");
+  backdrop.addGestureRecognizer_(btap);
+  home().view().addSubview_(backdrop);
   home().view().addSubview_(panel);
   // tap recognizers on every interactive label
   const subs = panel.subviews();
@@ -260,7 +268,7 @@ hook(TARGET, ACTION, (self, orig, recognizer) => {
   if (recognizer && String(recognizer.name()) === "appdata.tap") {
     safely(() => {
       const tag = Number(recognizer.view().tag());
-      if (tag === 900) return closePanel();
+      if (tag === 900 || tag === 901) return closePanel();
       const fn = panelActions[tag];
       if (fn) fn();
     });
