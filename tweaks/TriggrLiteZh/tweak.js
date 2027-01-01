@@ -213,39 +213,8 @@ const ACTIONS = {
 
 // Touch anywhere on a MilkyWay window to bring it to front (not just the title bar).
 // MWWindowView is created at runtime by MilkyWay, so wait for the class to exist.
-// hook() refuses runtime-created classes, so attach a tap recognizer to each
-// MilkyWay window instance directly and bring it to front on tap.
-const frontTarget = cls("SBFloatingDockController").alloc().init();
-hook("SBFloatingDockController", "_gestureRecognizerFailed:", (self, orig, gr) => {
-  try {
-    if (gr && gr.name && gr.name() === "triggr.front") {
-      const v = gr.view();
-      log("tap-to-front fired"); if (v && v.superview()) { v.superview().call("bringSubviewToFront:", v); v.call("updateLayers"); }
-      return;
-    }
-  } catch (e) {}
-  return orig(gr);
-});
-function attachFront() {
-  let wins = [];
-  try { wins = views("MWWindowView") || []; } catch (e) {}
-  for (const w of wins) {
-    try {
-      if (w.tag && w.tag() === 777001) continue;
-      const tap = cls("UITapGestureRecognizer").alloc().call("initWithTarget:action:", frontTarget, "_gestureRecognizerFailed:");
-      tap.setName_("triggr.front");
-      tap.setCancelsTouchesInView_(false);
-      tap.setDelaysTouchesBegan_(false);
-      tap.setDelaysTouchesEnded_(false);
-      w.addGestureRecognizer_(tap);
-      w.setTag_(777001);
-      log("MilkyWay tap-to-front attached");
-    } catch (e) { log("attach front failed: " + String(e)); }
-  }
-}
-
 // ---- hooks ----
-const VERSION = "1.1.9-zh";
+const VERSION = "1.2.0-zh";
 let listening = 0; const refused = [];
 function listen(name, sel, fn) { if (hook(name, sel, fn)) listening++; else refused.push(name + " " + sel); }
 
@@ -414,5 +383,3 @@ onSwitch(on => {
 });
 log("Triggr Lite", VERSION, "on", device.model, device.system + ":", listening, "hooks in place" + (refused.length ? ", refused: " + refused.join(", ") : ""));
 
-attachFront();
-every(2, attachFront);
