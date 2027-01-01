@@ -3,6 +3,16 @@
  "description": "SplitSnap: snap two MilkyWay windows into a split-screen layout.",
  "packages": [
   {
+   "id": "com.cj.appdata.zh",
+   "name": "AppData 汉化版",
+   "version": "1.1.1-zh",
+   "author": "Jond_ie（汉化 cj + Muse）",
+   "description": "长按 App 图标或上滑图标，查看版本、文件夹与 Bundle ID，还能改角标、清缓存、直达设置。原作 AppData by Jond_ie（GPL-3.0），创意来自 Fouad Raheb。",
+   "section": "Home Screen",
+   "file": "packages/com.cj.appdata.zh-1.1.1-zh.json",
+   "sha256": "ccd1b49500a942a30b8475122b4fe63147769c5b07d86011d89a20a7fb1c4a80"
+  },
+  {
    "id": "com.cj.nobetaalert",
    "name": "NoBetaAlert 屏蔽Beta更新弹窗",
    "version": "2.2",

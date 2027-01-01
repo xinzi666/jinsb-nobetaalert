@@ -1,0 +1,12 @@
+{
+  "id": "com.cj.appdata.zh",
+  "name": "AppData 汉化版",
+  "version": "1.1.1-zh",
+  "author": "Jond_ie（汉化 cj + Muse）",
+  "section": "Home Screen",
+  "description": "长按 App 图标或上滑图标，查看版本、文件夹与 Bundle ID，还能改角标、清缓存、直达设置。原作 AppData by Jond_ie（GPL-3.0），创意来自 Fouad Raheb。",
+  "prefs": [
+    { "key": "swipe", "title": "上滑图标触发", "kind": "switch", "default": true },
+    { "key": "menu", "title": "显示在图标长按菜单", "kind": "switch", "default": true }
+  ]
+}
