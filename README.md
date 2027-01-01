@@ -8,7 +8,7 @@ A personal tweak source for [jinsb](https://github.com/34306/jinsb).
 在 jinsb「源」页添加：
 
 ```
-https://raw.githubusercontent.com/xinzi666/jinsb-splitsnap/main/
+https://raw.githubusercontent.com/xinzi666/jinsb-nobetaalert/main/
 ```
 
 ## 插件列表 / Tweaks
