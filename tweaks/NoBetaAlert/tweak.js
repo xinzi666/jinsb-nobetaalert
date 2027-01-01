@@ -1,32 +1,37 @@
-// NoBetaAlert v1.2 - let the beta nag present, then dismiss it at once.
-// v1.1 swallowed the presentation, which left SpringBoard's alert state
-// dangling and broke the swipe-up home gesture. Presenting first keeps
-// the system state consistent; we dismiss 0.2s later (brief flash).
-// Never pass blocks through the JS bridge (that froze SpringBoard in v1.0).
+// NoBetaAlert v1.3 - polling only, NO hooks.
+// Hooking presentViewController (v1.1/v1.2) broke the swipe-up home
+// gesture. Instead: every 0.5s look for a label containing the beta
+// nag text, walk up to its alert view controller, and dismiss it.
 
 let enabled = true;
+const AlertVC = cls("UIAlertController");
 
-function isBetaNag(vc) {
+function dismissNag() {
+  if (!enabled) return;
   try {
-    if (!vc.respondsToSelector_("message")) return false;
-    const text = String(vc.title() || "") + " " + String(vc.message() || "");
-    return /beta/i.test(text) && /(update|更新)/i.test(text);
-  } catch (e) {
-    return false;
-  }
+    const labels = views("UILabel");
+    for (const label of labels) {
+      let text = "";
+      try { text = String(label.text() || ""); } catch (e) { continue; }
+      if (!(/beta/i.test(text) && /(update|更新)/i.test(text))) continue;
+      // walk responder chain to the UIAlertController
+      let r = label;
+      for (let i = 0; i < 30 && r; i++) {
+        try {
+          if (r.isKindOfClass_(AlertVC)) {
+            log("NoBetaAlert: dismissing beta update nag");
+            r.dismissViewControllerAnimated_completion_(false, null);
+            return;
+          }
+          r = r.nextResponder();
+        } catch (e) { break; }
+      }
+      log("NoBetaAlert: found nag label but no alert VC in chain");
+      return;
+    }
+  } catch (e) {}
 }
 
-hook("UIViewController", "presentViewController:animated:completion:", (self, orig, vc, animated, completion) => {
-  const nag = enabled && vc && isBetaNag(vc);
-  const r = orig(vc, animated, null);
-  if (nag) {
-    log("NoBetaAlert: dismissing beta update nag");
-    after(0.2, () => {
-      try { vc.dismissViewControllerAnimated_completion_(false, null); } catch (e) {}
-    });
-  }
-  return r;
-});
-
+every(0.5, dismissNag);
 onSwitch(on => { enabled = on; });
-log("NoBetaAlert v1.2 loaded");
+log("NoBetaAlert v1.3 loaded (polling, no hooks)");

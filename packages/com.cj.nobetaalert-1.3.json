@@ -1,0 +1,15 @@
+{
+ "id": "com.cj.nobetaalert",
+ "name": "NoBetaAlert 屏蔽Beta更新弹窗",
+ "version": "1.3",
+ "author": "cj + Muse",
+ "description": "拦截 SpringBoard 里「现有新的 iOS 更新可用，请从 Beta 版进行更新」弹窗。其他弹窗不受影响。",
+ "section": "System",
+ "prefs": [
+  {
+   "kind": "note",
+   "text": "开启后注入即可。日志里搜 NoBetaAlert 看拦截记录；如果弹窗还在，把日志发给作者调整匹配。"
+  }
+ ],
+ "script": "// NoBetaAlert v1.3 - polling only, NO hooks.\n// Hooking presentViewController (v1.1/v1.2) broke the swipe-up home\n// gesture. Instead: every 0.5s look for a label containing the beta\n// nag text, walk up to its alert view controller, and dismiss it.\n\nlet enabled = true;\nconst AlertVC = cls(\"UIAlertController\");\n\nfunction dismissNag() {\n  if (!enabled) return;\n  try {\n    const labels = views(\"UILabel\");\n    for (const label of labels) {\n      let text = \"\";\n      try { text = String(label.text() || \"\"); } catch (e) { continue; }\n      if (!(/beta/i.test(text) && /(update|更新)/i.test(text))) continue;\n      // walk responder chain to the UIAlertController\n      let r = label;\n      for (let i = 0; i < 30 && r; i++) {\n        try {\n          if (r.isKindOfClass_(AlertVC)) {\n            log(\"NoBetaAlert: dismissing beta update nag\");\n            r.dismissViewControllerAnimated_completion_(false, null);\n            return;\n          }\n          r = r.nextResponder();\n        } catch (e) { break; }\n      }\n      log(\"NoBetaAlert: found nag label but no alert VC in chain\");\n      return;\n    }\n  } catch (e) {}\n}\n\nevery(0.5, dismissNag);\nonSwitch(on => { enabled = on; });\nlog(\"NoBetaAlert v1.3 loaded (polling, no hooks)\");\n"
+}
