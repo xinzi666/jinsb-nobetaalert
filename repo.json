@@ -5,12 +5,12 @@
   {
    "id": "com.cj.nobetaalert",
    "name": "NoBetaAlert 屏蔽Beta更新弹窗",
-   "version": "1.0",
+   "version": "1.1",
    "author": "cj + Muse",
    "description": "拦截 SpringBoard 里「现有新的 iOS 更新可用，请从 Beta 版进行更新」弹窗。其他弹窗不受影响。",
    "section": "System",
-   "file": "packages/com.cj.nobetaalert-1.0.json",
-   "sha256": "f3e87ec1811e4a78a865dee7ef60e7f7284b32be48f41c66094604a39265fe51"
+   "file": "packages/com.cj.nobetaalert-1.1.json",
+   "sha256": "25b199f7eb69173bb759f847e426135f110e46a7015e4982364e36ce4a0a6c61"
   },
   {
    "id": "com.cj.splitsnap",

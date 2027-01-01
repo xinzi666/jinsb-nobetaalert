@@ -1,0 +1,15 @@
+{
+ "id": "com.cj.nobetaalert",
+ "name": "NoBetaAlert 屏蔽Beta更新弹窗",
+ "version": "1.1",
+ "author": "cj + Muse",
+ "description": "拦截 SpringBoard 里「现有新的 iOS 更新可用，请从 Beta 版进行更新」弹窗。其他弹窗不受影响。",
+ "section": "System",
+ "prefs": [
+  {
+   "kind": "note",
+   "text": "开启后注入即可。日志里搜 NoBetaAlert 看拦截记录；如果弹窗还在，把日志发给作者调整匹配。"
+  }
+ ],
+ "script": "// NoBetaAlert v1.1 - block the expired-beta update nag.\n// v1.0 froze SpringBoard: it passed the completion BLOCK through the JS\n// bridge, and blocks cannot cross it. v1.1 never touches the block:\n// non-matching presentations call orig with a null completion.\n\nlet enabled = true;\n\nfunction isBetaNag(vc) {\n  try {\n    if (!vc.respondsToSelector_(\"message\")) return false;\n    const message = String(vc.message() || \"\");\n    const title = String(vc.title() || \"\");\n    const text = title + \" \" + message;\n    return /beta/i.test(text) && /(update|更新)/i.test(text);\n  } catch (e) {\n    return false;\n  }\n}\n\nhook(\"UIViewController\", \"presentViewController:animated:completion:\", (self, orig, vc, animated, completion) => {\n  if (enabled && vc && isBetaNag(vc)) {\n    log(\"NoBetaAlert: blocked beta update nag\");\n    return;\n  }\n  return orig(vc, animated, null);\n});\n\nonSwitch(on => { enabled = on; });\nlog(\"NoBetaAlert v1.1 loaded\");\n"
+}
