@@ -5,12 +5,12 @@
   {
    "id": "com.cj.appdata.zh",
    "name": "AppData 汉化版",
-   "version": "2.2-zh",
+   "version": "2.3-zh",
    "author": "Jond_ie（汉化 cj + Muse）",
    "description": "面板式 App 管理：长按或上滑图标，查看版本/大小/路径，改角标、清缓存、直达设置。原作 AppData by Jond_ie（GPL-3.0）。",
    "section": "Home Screen",
-   "file": "packages/com.cj.appdata.zh-2.2-zh.json",
-   "sha256": "06ea720fdf79a75e41ecdeb24e4417d21fe8823cd51a9f9027aeee73e88f15dc"
+   "file": "packages/com.cj.appdata.zh-2.3-zh.json",
+   "sha256": "329e1be5d90f1247996ceb5cdd474010ecc927ffc69c79f7751aab89a4342d00"
   },
   {
    "id": "com.cj.nobetaalert",
