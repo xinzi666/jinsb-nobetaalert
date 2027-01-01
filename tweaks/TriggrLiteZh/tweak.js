@@ -218,7 +218,7 @@ function hookFront() {
   if (frontHooked) return;
   let exists = false;
   try { exists = !!cls("MWWindowView"); } catch (e) { log("MWWindowView check:", String(e)); }
-  log("MWWindowView exists:", exists);
+  log("MWWindowView exists: " + exists);
   if (!exists) return;
   frontHooked = true;
   hook("MWWindowView", "touchesBegan:withEvent:", (self, orig, touches, event) => {
@@ -234,7 +234,7 @@ function hookFront() {
 }
 
 // ---- hooks ----
-const VERSION = "1.1.5-zh";
+const VERSION = "1.1.6-zh";
 let listening = 0; const refused = [];
 function listen(name, sel, fn) { if (hook(name, sel, fn)) listening++; else refused.push(name + " " + sel); }
 
