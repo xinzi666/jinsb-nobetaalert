@@ -210,8 +210,39 @@ const ACTIONS = {
   "打开 URL": () => openURL(String(pref("url") || "").trim()),
 };
 
+
+// Tap anywhere on a MilkyWay window to bring it to front (not just the title bar).
+const frontTarget = cls("SBFloatingDockController").alloc().init();
+hook("SBFloatingDockController", "_gestureRecognizerFailed:", (self, orig, gr) => {
+  try {
+    if (gr && gr.name && gr.name() === "triggr.front") {
+      const v = gr.view();
+      if (v && v.superview()) { v.superview().call("bringSubviewToFront:", v); log("MilkyWay window to front"); }
+      return;
+    }
+  } catch (e) {}
+  return orig(gr);
+});
+hook("MWWindowView", "didMoveToWindow", (self, orig) => {
+  const r = orig();
+  try {
+    const grs = self.gestureRecognizers();
+    let has = false;
+    if (grs) for (let i = 0, n = grs.count(); i < n; i++) { const g = grs.call("objectAtIndex:", i); if (g.name && g.name() === "triggr.front") has = true; }
+    if (!has) {
+      const tap = cls("UITapGestureRecognizer").alloc().call("initWithTarget:action:", frontTarget, "_gestureRecognizerFailed:");
+      tap.setName_("triggr.front");
+      tap.setCancelsTouchesInView_(false);
+      tap.setDelaysTouchesBegan_(false);
+      tap.setDelaysTouchesEnded_(false);
+      self.addGestureRecognizer_(tap);
+    }
+  } catch (e) { log("front tap attach failed:", String(e)); }
+  return r;
+});
+
 // ---- hooks ----
-const VERSION = "1.1.0-zh";
+const VERSION = "1.1.1-zh";
 let listening = 0; const refused = [];
 function listen(name, sel, fn) { if (hook(name, sel, fn)) listening++; else refused.push(name + " " + sel); }
 
