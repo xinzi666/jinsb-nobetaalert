@@ -1,0 +1,15 @@
+{
+ "id": "com.cj.nobetaalert",
+ "name": "NoBetaAlert 屏蔽Beta更新弹窗",
+ "version": "1.2",
+ "author": "cj + Muse",
+ "description": "拦截 SpringBoard 里「现有新的 iOS 更新可用，请从 Beta 版进行更新」弹窗。其他弹窗不受影响。",
+ "section": "System",
+ "prefs": [
+  {
+   "kind": "note",
+   "text": "开启后注入即可。日志里搜 NoBetaAlert 看拦截记录；如果弹窗还在，把日志发给作者调整匹配。"
+  }
+ ],
+ "script": "// NoBetaAlert v1.2 - let the beta nag present, then dismiss it at once.\n// v1.1 swallowed the presentation, which left SpringBoard's alert state\n// dangling and broke the swipe-up home gesture. Presenting first keeps\n// the system state consistent; we dismiss 0.2s later (brief flash).\n// Never pass blocks through the JS bridge (that froze SpringBoard in v1.0).\n\nlet enabled = true;\n\nfunction isBetaNag(vc) {\n  try {\n    if (!vc.respondsToSelector_(\"message\")) return false;\n    const text = String(vc.title() || \"\") + \" \" + String(vc.message() || \"\");\n    return /beta/i.test(text) && /(update|更新)/i.test(text);\n  } catch (e) {\n    return false;\n  }\n}\n\nhook(\"UIViewController\", \"presentViewController:animated:completion:\", (self, orig, vc, animated, completion) => {\n  const nag = enabled && vc && isBetaNag(vc);\n  const r = orig(vc, animated, null);\n  if (nag) {\n    log(\"NoBetaAlert: dismissing beta update nag\");\n    after(0.2, () => {\n      try { vc.dismissViewControllerAnimated_completion_(false, null); } catch (e) {}\n    });\n  }\n  return r;\n});\n\nonSwitch(on => { enabled = on; });\nlog(\"NoBetaAlert v1.2 loaded\");\n"
+}
