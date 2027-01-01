@@ -213,28 +213,39 @@ const ACTIONS = {
 
 // Touch anywhere on a MilkyWay window to bring it to front (not just the title bar).
 // MWWindowView is created at runtime by MilkyWay, so wait for the class to exist.
-let frontHooked = false;
-function hookFront() {
-  if (frontHooked) return;
-  // cls() resolves even before MilkyWay creates the class; only hook once a
-  // real MWWindowView exists, and only mark done if hook() accepts it.
+// hook() refuses runtime-created classes, so attach a tap recognizer to each
+// MilkyWay window instance directly and bring it to front on tap.
+const frontTarget = cls("SBFloatingDockController").alloc().init();
+hook("SBFloatingDockController", "_gestureRecognizerFailed:", (self, orig, gr) => {
+  try {
+    if (gr && gr.name && gr.name() === "triggr.front") {
+      const v = gr.view();
+      if (v && v.superview()) v.superview().call("bringSubviewToFront:", v);
+      return;
+    }
+  } catch (e) {}
+  return orig(gr);
+});
+function attachFront() {
   let wins = [];
   try { wins = views("MWWindowView") || []; } catch (e) {}
-  if (!wins.length) return;
-  const a = hook("MWWindowView", "touchesBegan:withEvent:", (self, orig, touches, event) => {
-    try { if (self.superview()) self.superview().call("bringSubviewToFront:", self); } catch (e) {}
-    return orig(touches, event);
-  });
-  const b = hook("MWWindowView", "hitTest:withEvent:", (self, orig, point, event) => {
-    const hit = orig(point, event);
-    if (hit) { try { if (self.superview()) self.superview().call("bringSubviewToFront:", self); } catch (e) {} }
-    return hit;
-  });
-  if (a || b) { frontHooked = true; log("MilkyWay tap-to-front hooked"); }
+  for (const w of wins) {
+    try {
+      if (w.tag && w.tag() === 777001) continue;
+      const tap = cls("UITapGestureRecognizer").alloc().call("initWithTarget:action:", frontTarget, "_gestureRecognizerFailed:");
+      tap.setName_("triggr.front");
+      tap.setCancelsTouchesInView_(false);
+      tap.setDelaysTouchesBegan_(false);
+      tap.setDelaysTouchesEnded_(false);
+      w.addGestureRecognizer_(tap);
+      w.setTag_(777001);
+      log("MilkyWay tap-to-front attached");
+    } catch (e) { log("attach front failed: " + String(e)); }
+  }
 }
 
 // ---- hooks ----
-const VERSION = "1.1.7-zh";
+const VERSION = "1.1.8-zh";
 let listening = 0; const refused = [];
 function listen(name, sel, fn) { if (hook(name, sel, fn)) listening++; else refused.push(name + " " + sel); }
 
@@ -403,5 +414,5 @@ onSwitch(on => {
 });
 log("Triggr Lite", VERSION, "on", device.model, device.system + ":", listening, "hooks in place" + (refused.length ? ", refused: " + refused.join(", ") : ""));
 
-hookFront();
-every(2, () => { if (!frontHooked) hookFront(); });
+attachFront();
+every(2, attachFront);
