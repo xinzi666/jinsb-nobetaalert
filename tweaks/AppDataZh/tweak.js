@@ -2,7 +2,7 @@
 // Original: https://github.com/Jond-ie/jinsb-repo
 // AppData for jinsb, iOS 27: actions for an app from its Home Screen icon.
 // The idea is from AppData by Fouad Raheb. This version is written from scratch.
-const VERSION = "2.3-zh";
+const VERSION = "2.4-zh";
 const TYPE = "com.cj.appdata.zh";
 let on = true;
 const app = () => cls("UIApplication").sharedApplication();
@@ -191,7 +191,9 @@ function clearAllData(id, name) {
   tell(name, failed ? `已删除 ${removed} 项，iOS 保留了 ${failed} 项。重新打开 App 即为初始状态。` : "全部数据已清除，重新打开 App 即为初始状态。");
 }
 function sheet(id) {
-  try { showPanel(id); } catch (e) { log("AppData panel failed:", String(e)); closePanel(); sheetAlert(id); }
+  after(0.03, () => safely(() => {
+    try { showPanel(id); } catch (e) { log("AppData panel failed:", String(e)); closePanel(); sheetAlert(id); }
+  }));
 }
 function showPanel(id) {
   closePanel();
@@ -247,7 +249,7 @@ function showPanel(id) {
   const pf = panel.frame();
   panel.setFrame_([pf[0], pf[1] + 80, pf[2], pf[3]]);
   panel.setAlpha_(0); backdrop.setAlpha_(0);
-  let step = 0; const steps = 10;
+  let step = 0; const steps = 6;
   const tick = () => {
     step++;
     const t = step / steps, e = 1 - (1 - t) * (1 - t);
