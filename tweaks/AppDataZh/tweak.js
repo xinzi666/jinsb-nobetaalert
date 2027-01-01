@@ -2,7 +2,7 @@
 // Original: https://github.com/Jond-ie/jinsb-repo
 // AppData for jinsb, iOS 27: actions for an app from its Home Screen icon.
 // The idea is from AppData by Fouad Raheb. This version is written from scratch.
-const VERSION = "1.1.1-zh";
+const VERSION = "2.0-zh";
 const TYPE = "com.cj.appdata.zh";
 let on = true;
 const app = () => cls("UIApplication").sharedApplication();
@@ -112,7 +112,7 @@ function moreInfo(id, name, proxy) {
   buttons.push(["全部复制", () => copy([name, id, ...lines].join("\n"))], ["完成", null, 1]);
   ask(name, lines.join("\n"), buttons);
 }
-function sheet(id) {
+function sheetAlert(id) {
   const proxy = cls("LSApplicationProxy").applicationProxyForIdentifier_(id);
   if (!proxy) return;
   const name = String(proxy.localizedName() || id), version = proxy.shortVersionString(), item = Number(proxy.itemID()) || 0;
@@ -126,6 +126,113 @@ function sheet(id) {
     ...(item > 0 ? [["App Store 页面", () => open("itms-apps://apps.apple.com/app/id" + item, "com.apple.AppStore")]] : []),
     ["取消", null, 1],
   ]);
+}
+
+
+// ---- panel UI (v2) ----
+let panel = null, panelActions = {};
+function closePanel() { if (panel) { try { panel.removeFromSuperview(); } catch (e) {} panel = null; panelActions = {}; } }
+function dirSize(root, cap) {
+  const files = cls("NSFileManager").defaultManager();
+  let total = 0, seen = 0; const queue = [root];
+  while (queue.length && seen < cap) {
+    const path = queue.pop(); seen++;
+    try {
+      const attrs = files.call("attributesOfItemAtPath:error:", path, null);
+      const size = attrs && Number(attrs["NSFileSize"]);
+      if (size) total += size;
+      const items = files.call("contentsOfDirectoryAtPath:error:", path, null);
+      if (items && items.length) for (const it of items) queue.push(path + "/" + it);
+    } catch (e) {}
+  }
+  return total;
+}
+const fmt = n => n > 0 ? String(cls("NSByteCountFormatter").call("stringFromByteCount:countStyle:", n, 0)) : "—";
+function label(text, frame, size, bold, color, align) {
+  const l = cls("UILabel").alloc().call("initWithFrame:", frame);
+  l.setText_(text);
+  l.setFont_(bold ? cls("UIFont").boldSystemFontOfSize_(size) : cls("UIFont").systemFontOfSize_(size));
+  l.setTextColor_(color);
+  l.setTextAlignment_(align || 0);
+  l.setNumberOfLines_(0);
+  return l;
+}
+function clearAllData(id, name) {
+  if (running(id)) return tell(name, "请先在多任务界面关闭该 App。");
+  const proxy = cls("LSApplicationProxy").applicationProxyForIdentifier_(id), url = proxy && proxy.dataContainerURL(), root = url ? String(url.path()) : "";
+  if (!CONTAINER.test(root)) return tell(name, "此 App 没有自己的数据文件夹。");
+  const files = cls("NSFileManager").defaultManager();
+  let removed = 0, failed = 0;
+  for (const sub of ["Documents", "Library", "tmp"]) {
+    const items = files.call("contentsOfDirectoryAtPath:error:", root + "/" + sub, null);
+    if (!items) continue;
+    for (const it of items) {
+      if (files.call("removeItemAtPath:error:", root + "/" + sub + "/" + it, null)) removed++; else failed++;
+    }
+  }
+  tell(name, failed ? `已删除 ${removed} 项，iOS 保留了 ${failed} 项。重新打开 App 即为初始状态。` : "全部数据已清除，重新打开 App 即为初始状态。");
+}
+function sheet(id) {
+  try { showPanel(id); } catch (e) { log("AppData panel failed:", String(e)); closePanel(); sheetAlert(id); }
+}
+function showPanel(id) {
+  closePanel();
+  const proxy = cls("LSApplicationProxy").applicationProxyForIdentifier_(id);
+  if (!proxy) return;
+  const name = String(proxy.localizedName() || id), version = proxy.shortVersionString(), item = Number(proxy.itemID()) || 0;
+  const W = device.width, H = device.height, pw = W - 24, px = 12;
+  const white = cls("UIColor").whiteColor(), gray = cls("UIColor").colorWithWhite_alpha_(0.75, 1);
+  const red = cls("UIColor").colorWithRed_green_blue_alpha_(1, 0.35, 0.35, 1);
+  panel = cls("UIView").alloc().call("initWithFrame:", [px, H - 560, pw, 520]);
+  panel.setBackgroundColor_(cls("UIColor").colorWithWhite_alpha_(0.12, 0.92));
+  panel.layer().setCornerRadius_(28);
+  panel.layer().setMasksToBounds_(true);
+  panel.setUserInteractionEnabled_(true);
+  const add = v => panel.addSubview_(v);
+  add(label(name, [20, 16, pw - 90, 30], 22, true, white));
+  add(label((version ? `版本 ${version}  ·  ` : "") + id, [20, 48, pw - 40, 20], 13, false, gray));
+  const close = label("✕", [pw - 52, 14, 36, 36], 20, true, gray, 1);
+  close.setUserInteractionEnabled_(true); close.setTag_(900);
+  add(close);
+  const sizeLabel = label("缓存 — · 数据 —", [20, 72, pw - 40, 20], 13, false, gray);
+  add(sizeLabel);
+  const rows = [
+    ["复制 Bundle ID", () => copy(id)],
+    ["更多信息", () => { closePanel(); moreInfo(id, name, proxy); }],
+    ["编辑角标", () => { closePanel(); editBadge(id, name); }],
+    ["清理缓存", () => { closePanel(); ask("清理缓存？", `将删除 ${name} 的缓存和临时文件，文档与登录状态不受影响。`, [["取消", null, 1], ["清理", () => clearCaches(id, name), 2]]); }],
+  ];
+  if (pref("clearall")) rows.push(["清除全部数据", () => { closePanel(); ask("清除全部数据？", `${name} 的文档、设置与登录状态都会被删除，无法恢复。`, [["取消", null, 1], ["全部清除", () => clearAllData(id, name), 2]]); }, red]);
+  rows.push(["App 设置", () => { closePanel(); open("app-prefs:" + id, "com.apple.Preferences"); }]);
+  rows.push(["iPhone 存储空间", () => { closePanel(); open("prefs:root=General&path=STORAGE_MGMT", "com.apple.Preferences"); }]);
+  if (item > 0) rows.push(["App Store 页面", () => { closePanel(); open("itms-apps://apps.apple.com/app/id" + item, "com.apple.AppStore"); }]);
+  let y = 104;
+  rows.forEach(([title, fn, color], i) => {
+    const row = label(title, [20, y, pw - 40, 44], 17, false, color || white);
+    row.setUserInteractionEnabled_(true);
+    row.setTag_(100 + i);
+    panelActions[100 + i] = fn;
+    add(row);
+    y += 46;
+  });
+  panel.setFrame_([px, H - (y + 36), pw, y + 16]);
+  home().view().addSubview_(panel);
+  // tap recognizers on every interactive label
+  const subs = panel.subviews();
+  for (const v of subs) {
+    if (!v.isUserInteractionEnabled()) continue;
+    const tap = cls("UITapGestureRecognizer").alloc().call("initWithTarget:action:", target, ACTION);
+    tap.setName_("appdata.tap");
+    v.addGestureRecognizer_(tap);
+  }
+  after(0.05, () => safely(() => {
+    const url = proxy.dataContainerURL(), root = url ? String(url.path()) : "";
+    if (!root) return;
+    const cache = dirSize(root + "/Library/Caches", 8000) + dirSize(root + "/tmp", 2000);
+    const data = dirSize(root, 20000);
+    sizeLabel.setText_(`缓存 ${fmt(cache)} · 数据 ${fmt(data)}`);
+  }));
+  log("AppData panel shown for", id);
 }
 
 // ---- the icon's menu ----
@@ -151,6 +258,15 @@ hook("SBHomeScreenController", "iconManager:shouldActivateApplicationShortcutIte
 const TARGET = "SBFloatingDockController", ACTION = "_gestureRecognizerFailed:", NAME = "appdata.swipe";
 let swipe = null, target = null;
 hook(TARGET, ACTION, (self, orig, recognizer) => {
+  if (recognizer && String(recognizer.name()) === "appdata.tap") {
+    safely(() => {
+      const tag = Number(recognizer.view().tag());
+      if (tag === 900) return closePanel();
+      const fn = panelActions[tag];
+      if (fn) fn();
+    });
+    return;
+  }
   if (!recognizer || String(recognizer.name()) !== NAME) return orig();
   safely(() => {
     if (!on || shown) return;
