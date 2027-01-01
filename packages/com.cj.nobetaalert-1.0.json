@@ -1,0 +1,15 @@
+{
+ "id": "com.cj.nobetaalert",
+ "name": "NoBetaAlert 屏蔽Beta更新弹窗",
+ "version": "1.0",
+ "author": "cj + Muse",
+ "description": "拦截 SpringBoard 里「现有新的 iOS 更新可用，请从 Beta 版进行更新」弹窗。其他弹窗不受影响。",
+ "section": "System",
+ "prefs": [
+  {
+   "kind": "note",
+   "text": "开启后注入即可。日志里搜 NoBetaAlert 看拦截记录；如果弹窗还在，把日志发给作者调整匹配。"
+  }
+ ],
+ "script": "// NoBetaAlert - block the expired-beta \"A new iOS update is available.\n// Please update from the iOS beta\" alert in SpringBoard.\n// The alert is presented from SpringBoard, so hook view-controller\n// presentation and drop only alerts whose text matches the beta nag.\n\nlet enabled = true;\n\nfunction looksLikeBetaNag(vc) {\n  try {\n    const clsName = String(vc.className ? vc.className() : \"\");\n    let title = \"\", message = \"\";\n    try { title = String(vc.title() || \"\"); } catch (e) {}\n    try { message = String(vc.message() || \"\"); } catch (e) {}\n    const text = title + \" \" + message;\n    const hit = /beta/i.test(text) && /(update|更新)/i.test(text);\n    if (hit) log(\"NoBetaAlert: blocked\", clsName, text);\n    return hit;\n  } catch (e) {\n    return false;\n  }\n}\n\nhook(\"UIViewController\", \"presentViewController:animated:completion:\", (self, orig, vc, animated, completion) => {\n  if (enabled && vc && looksLikeBetaNag(vc)) {\n    return; // swallow the beta update nag\n  }\n  return orig(vc, animated, completion);\n});\n\nonSwitch(on => {\n  enabled = on;\n  log(\"NoBetaAlert switched\", on ? \"on\" : \"off\");\n});\n\nlog(\"NoBetaAlert loaded on\", device.model, device.system);\n"
+}
