@@ -5,12 +5,12 @@
   {
    "id": "com.cj.nobetaalert",
    "name": "NoBetaAlert 屏蔽Beta更新弹窗",
-   "version": "2.0",
+   "version": "2.1",
    "author": "cj + Muse",
    "description": "系统层面拦截 Beta 过期更新弹窗（hook 触发源），零轮询、不费电、不影响上滑手势。",
    "section": "System",
-   "file": "packages/com.cj.nobetaalert-2.0.json",
-   "sha256": "836882b0861009435fa45d4e23d16e445f58da33048f08c45840df1103ab4fca"
+   "file": "packages/com.cj.nobetaalert-2.1.json",
+   "sha256": "7f3d2f8d56790728ae1901f97fc38efdc177efae87f51e19d65f3c84f512a3de"
   },
   {
    "id": "com.cj.splitsnap",

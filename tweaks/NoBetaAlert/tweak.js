@@ -1,20 +1,30 @@
-// NoBetaAlert v2.0 - system-level block, zero polling.
-// The beta-expiration nag is triggered by SBDeveloperBuildExpirationTrigger
-// (same hook point the classic jailbreak NoBetaAlert used). Swallowing
-// this one specific method stops the alert at its source; nothing else
-// in SpringBoard is touched.
-
+// NoBetaAlert v2.1 - diagnostic + multi-candidate system-level hook.
+log("NoBetaAlert v2.1 starting");
 let enabled = true;
 
-hook("SBDeveloperBuildExpirationTrigger",
-     "showDeveloperBuildExpirationAlertIfNecesarryFromLockscreen:toLauncher:",
-     (self, orig, fromLockscreen, toLauncher) => {
-  if (enabled) {
-    log("NoBetaAlert: suppressed beta expiration alert");
-    return;
+const candidates = [
+  ["SBDeveloperBuildExpirationTrigger",
+   "showDeveloperBuildExpirationAlertIfNecesarryFromLockscreen:toLauncher:"],
+  ["SBDeveloperBuildExpirationTrigger",
+   "showDeveloperBuildExpirationAlertIfNecessaryFromLockscreen:toLauncher:"],
+  ["SBIconController",
+   "showDeveloperBuildExpirationAlertIfNecesarryFromLockscreen:toLauncher:"],
+];
+
+for (const [clsName, sel] of candidates) {
+  try {
+    const c = cls(clsName);
+    log("NoBetaAlert: class", clsName, c ? "exists" : "MISSING");
+    if (!c) continue;
+    hook(clsName, sel, (self, orig, a, b) => {
+      if (enabled) { log("NoBetaAlert: suppressed via", clsName, sel); return; }
+      return orig(a, b);
+    });
+    log("NoBetaAlert: hooked", clsName, sel);
+  } catch (e) {
+    log("NoBetaAlert: hook failed", clsName, sel, String(e));
   }
-  return orig(fromLockscreen, toLauncher);
-});
+}
 
 onSwitch(on => { enabled = on; });
-log("NoBetaAlert v2.0 loaded (system-level hook)");
+log("NoBetaAlert v2.1 loaded");
