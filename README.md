@@ -35,14 +35,23 @@ Blocks the expired-beta "A new iOS update is available. Please update from
 the iOS beta" nag at its SpringBoard trigger. No polling, no battery drain,
 home gesture unaffected. Verified on iPhone 15 Pro, iOS 27.0 beta 3.
 
-### AppData 汉化版 `com.cj.appdata.zh` v1.1.1-zh
+### AppData 汉化版 `com.cj.appdata.zh` v2.1-zh
 
-长按 App 图标或上滑图标：查看版本/构建/大小/最低 iOS/SDK/后台模式/URL Scheme 与
-App、数据、App Group 文件夹路径（可复制），还能编辑角标、清理缓存、直达 App 设置 /
-iPhone 存储空间 / App Store 页面。
+面板式 App 管理：长按 App 图标选「AppData 汉化版」，或上滑图标，底部弹出面板显示
+App 名、版本、Bundle ID 与数据用量，功能包括：
+
+- 复制 Bundle ID
+- 更多信息：构建版本 / App 大小 / 最低 iOS / SDK / 后台模式 / URL Scheme /
+  App、数据、App Group 文件夹路径（可复制）
+- 编辑角标
+- 清理缓存（文档与登录状态不受影响）
+- 清除全部数据（默认隐藏，在插件设置里开启后显示，带二次确认；会删文档与登录状态）
+- 直达 App 设置 / iPhone 存储空间 / App Store 页面
+
+做不到的：重置权限、卸载保留数据（jinsb 脚本权限不足）。
 
 原作 [AppData by Jond_ie](https://github.com/Jond-ie/jinsb-repo)（GPL-3.0），
-本版仅翻译界面文字，创意来自 Fouad Raheb。
+汉化与面板界面为本源改版，创意来自 Fouad Raheb。不要与原版 AppData 同时开启。
 
 ## 使用说明
 
